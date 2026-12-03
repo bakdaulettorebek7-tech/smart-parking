@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Smart Parking — Шымкент</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --surface: #ffffff;
+      --surface-soft: #f7f9fc;
+      --text: #172033;
+      --muted: #68758a;
+      --primary: #1452cc;
+      --primary-dark: #0d3b96;
+      --border: #dce4ef;
+      --green: #15803d;
+      --yellow: #b7791f;
+      --red: #c91c33;
+      --shadow: 0 8px 24px rgba(35, 62, 94, .08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101827;
+        --surface: #182233;
+        --surface-soft: #202d40;
+        --text: #edf3fb;
+        --muted: #abb8ca;
+        --primary: #78a7ff;
+        --primary-dark: #a8c4ff;
+        --border: #344258;
+        --green: #4ade80;
+        --yellow: #fbbf24;
+        --red: #fb7185;
+        --shadow: 0 8px 24px rgba(0, 0, 0, .22);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Golos Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button, select, input { min-height: 44px; }
+
+    :focus-visible {
+      outline: 3px solid rgba(20, 82, 204, .55);
+      outline-offset: 2px;
+    }
+
+    .demo-banner {
+      background: #fff7d6;
+      color: #554000;
+      border-bottom: 1px solid #eadb9d;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .demo-banner {
+        background: #3a321b;
+        color: #ffe89a;
+        border-color: #615426;
+      }
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: 72px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .brand-name { font-weight: 700; }
+    .brand-subtitle { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .total-spaces {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .total-spaces strong {
+      display: block;
+      font-size: 22px;
+      color: var(--green);
+    }
+
+    .total-spaces span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(310px, .75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .left-column, .right-column {
+      min-width: 0;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .map-wrap {
+      position: relative;
+      height: 470px;
+      background: var(--surface-soft);
+    }
+
+    #map { width: 100%; height: 100%; }
+
+    .status {
+      margin: 12px 16px 0;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status.error { color: var(--red); }
+
+    .selected-details { padding: 16px; }
+
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .detail-head h1,
+    .detail-head h2,
+    .card h2 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.25;
+    }
+
+    .address {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 5px 0 12px;
+    }
+
+    .availability {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .availability.green { background: rgba(21, 128, 61, .12); color: var(--green); }
+    .availability.yellow { background: rgba(183, 121, 31, .12); color: var(--yellow); }
+    .availability.red { background: rgba(201, 28, 51, .12); color: var(--red); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      background: var(--surface-soft);
+    }
+
+    .metric span { display: block; color: var(--muted); font-size: 11px; }
+    .metric strong { display: block; margin-top: 3px; }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 12px;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-danger {
+      color: var(--red);
+      border-color: rgba(201, 28, 51, .25);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+
+    .booking-form {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .cost-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 10px 0;
+    }
+
+    .cost-row strong { font-size: 18px; }
+
+    .form-error {
+      min-height: 18px;
+      color: var(--red);
+      font-size: 12px;
+    }
+
+    .right-card { padding: 12px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 150px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .parking-list {
+      max-height: 525px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+
+    .parking-item {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 10px 4px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .parking-item:hover,
+    .parking-item.active { background: var(--surface-soft); }
+
+    .parking-name {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .parking-address {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .parking-meta {
+      text-align: right;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .empty-list {
+      padding: 20px 4px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .booking-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .booking-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .booking-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .booking-item small { color: var(--muted); }
+
+    .booking-item .btn { min-height: 36px; padding: 5px 8px; }
+
+    .parking-marker {
+      min-width: 38px;
+      height: 38px;
+      border: 3px solid #fff;
+      border-radius: 50% 50% 50% 8%;
+      transform: rotate(-45deg);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .parking-marker span {
+      transform: rotate(45deg);
+    }
+
+    .parking-marker.selected {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px var(--primary), 0 5px 16px rgba(0, 0, 0, .35);
+    }
+
+    .marker-green { background: var(--green); }
+    .marker-yellow { background: var(--yellow); }
+    .marker-red { background: var(--red); }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .map-wrap { height: 390px; }
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .parking-list { max-height: 420px; }
+      .filters { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 390px) {
+      .brand-subtitle { display: none; }
+      .topbar-inner { min-height: 64px; }
+      .container { padding-left: 16px; padding-right: 16px; }
+      .metrics { grid-template-columns: 1fr; }
+      .booking-grid { grid-template-columns: 1fr; }
+      .map-wrap { height: 340px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="demo-banner">
+    Демо нұсқа: орын саны мен баға шартты; брондау нақты орын сақтамайды.
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="Smart Parking">
+        <div class="brand-logo" aria-hidden="true">P</div>
+        <div>
+          <div class="brand-name">Smart Parking</div>
+          <div class="brand-subtitle">Шымкент қаласының автотұрақтары</div>
+        </div>
+      </div>
+      <div class="total-spaces" aria-live="polite">
+        <strong id="totalSpaces">0</strong>
+        <span>барлық бос орын</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="dataStatus" class="status" role="status"></div>
+
+    <div class="layout">
+      <section class="left-column" aria-label="Карта және таңдалған тұрақ">
+        <article class="card">
+          <div class="map-wrap">
+            <div id="map" aria-label="Шымкент картасы"></div>
+          </div>
+        </article>
+
+        <article class="card selected-details" id="selectedDetails" aria-live="polite">
+          <div class="detail-head">
+            <div>
+              <h1 id="selectedName">Тұрақ таңдалмаған</h1>
+              <p class="address" id="selectedAddress">Картадан немесе тізімнен тұрақ таңдаңыз.</p>
+            </div>
+            <span id="selectedAvailability" class="availability red">Бос орын жоқ</span>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <span>Бос орын</span>
+              <strong id="selectedFree">—</strong>
+            </div>
+            <div class="metric">
+              <span>Баға · демо</span>
+              <strong id="selectedPrice">—</strong>
+            </div>
+            <div class="metric">
+              <span>Сыйымдылық · демо</span>
+              <strong id="selectedCapacity">—</strong>
+            </div>
+          </div>
+
+          <div class="nav-links">
+            <a id="link2gis" class="btn" href="#" target="_blank" rel="noopener">2ГИС маршруты</a>
+            <a id="linkGoogle" class="btn" href="#" target="_blank" rel="noopener">Google Maps</a>
+          </div>
+
+          <form class="booking-form" id="bookingForm">
+            <h2>Алдын ала брондау</h2>
+            <div class="booking-grid">
+              <label>
+                Көлік нөмірі
+                <input id="plate" name="plate" type="text" autocomplete="off" minlength="5" placeholder="A123AA01" required>
+              </label>
+              <label>
+                Қалу уақыты
+                <select id="arrival" name="arrival">
+                  <option value="15">15 минуттан кейін</option>
+                  <option value="30">30 минуттан кейін</option>
+                  <option value="60">60 минуттан кейін</option>
+                  <option value="120">120 минуттан кейін</option>
+                </select>
+              </label>
+              <label>
+                Ұзақтығы
+                <select id="duration" name="duration">
+                  <option value="1">1 сағат</option>
+                  <option value="2">2 сағат</option>
+                  <option value="3">3 сағат</option>
+                  <option value="4">4 сағат</option>
+                  <option value="6">6 сағат</option>
+                  <option value="8">8 сағат</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="cost-row">
+              <span>Жалпы құны · демо</span>
+              <strong id="bookingCost">—</strong>
+            </div>
+            <div id="bookingError" class="form-error" role="alert"></div>
+            <button id="bookingButton" class="btn btn-primary" type="submit">Брондау</button>
+          </form>
+        </article>
+      </section>
+
+      <aside class="right-column" aria-label="Іздеу және брондар">
+        <section class="card right-card">
+          <h2>Тұрақтар</h2>
+          <div class="filters">
+            <input id="search" type="search" placeholder="Атау немесе мекенжай іздеу" aria-label="Тұрақ іздеу">
+            <select id="sort" aria-label="Сұрыптау">
+              <option value="default">Әдепкі</option>
+              <option value="free">Бос орны көбі</option>
+              <option value="price">Арзаны</option>
+            </select>
+          </div>
+          <label class="checkbox-row">
+            <input id="onlyFree" type="checkbox">
+            Тек бос орны барлар
+          </label>
+          <div id="parkingList" class="parking-list" aria-live="polite"></div>
+        </section>
+
+        <section class="card right-card">
+          <h2>Менің брондарым</h2>
+          <div id="bookingList" class="booking-list"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      KEY: "ВСТАВЬТЕ_СЮДА_КЛЮЧ_2ГИС",
+      CENTER: [69.5960, 42.3170],
+      ZOOM: 12
+    };
+
+    const DEMO_CAPACITY = 30;
+    const DEMO_PRICE = 100;
+    const STORAGE_KEY = "smartParkingBookings";
+
+    const FALLBACK_PARKINGS = [
+      ["Орталық алаң", 42.3185, 69.5875],
+      ["Ордабасы алаңы", 42.2970, 69.5878],
+      ["Жоғарғы базар", 42.3070, 69.5895],
+      ["Дендросаябақ", 42.3415, 69.6180],
+      ["Теміржол вокзалы", 42.3360, 69.6010],
+      ["Нұрсәт", 42.2750, 69.6020],
+      ["Самал", 42.3540, 69.5750],
+      ["Тұран ауданы", 42.3210, 69.6400],
+      ["Әуежай", 42.3640, 69.4780]
+    ].map(([name, lat, lon], index) => ({
+      id: "fallback-" + index,
+      name,
+      address: "Шымкент, " + name,
+      lon,
+      lat,
+      capacity: DEMO_CAPACITY,
+      free: 5 + Math.floor(Math.random() * 21),
+      price: DEMO_PRICE,
+      demo: true
+    }));
+
+    let parkings = [];
+    let selectedId = null;
+    let map = null;
+    let markers = new Map();
+    let mapReady = false;
+    let bookings = [];
+
+    const escapeHtml = value => String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+
+    function getParkingStatus(parking) {
+      if (parking.free <= 0) return { key: "red", label: "Бос орын жоқ" };
+      if (parking.free / parking.capacity < 0.15) return { key: "yellow", label: "Аз орын қалды" };
+      return { key: "green", label: "Орын бар" };
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-mapgl]');
+        if (existing) {
+          existing.addEventListener("load", resolve, { once: true });
+          existing.addEventListener("error", reject, { once: true });
+          if (existing.dataset.loaded === "true") resolve();
+          return;
+        }
+
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.dataset.mapgl = "true";
+        script.onload = () => {
+          script.dataset.loaded = "true";
+          resolve();
+        };
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function initMap() {
+      try {
+        await loadScript("https://mapgl.2gis.com/api/js/v1");
+        if (!window.mapgl) throw new Error("MapGL API жүктелмеді");
+
+        map = new mapgl.Map("map", {
+          center: CONFIG.CENTER,
+          zoom: CONFIG.ZOOM,
+          key: CONFIG.KEY
+        });
+
+        mapReady = true;
+        renderMarkers();
+      } catch (error) {
+        setStatus("Карта жүктелмеді. Мысал деректер тізімімен жұмыс істеуді жалғастыруға болады.", true);
+      }
+    }
+
+    async function fetchCatalogPage(page, pageSize) {
+      const q = encodeURIComponent("парковка");
+      const url = `https://catalog.api.2gis.com/3.0/items?q=${q}&type=branch&point=${CONFIG.CENTER[0]},${CONFIG.CENTER[1]}&radius=20000&page=${page}&page_size=${pageSize}&fields=items.point,items.address_name&key=${encodeURIComponent(CONFIG.KEY)}`;
+
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (!data || data.result === undefined) throw new Error("Catalog жауабы дұрыс емес");
+      return data.result || data.items || [];
+    }
+
+    async function loadCatalog() {
+      if (!CONFIG.KEY || CONFIG.KEY.includes("ВСТАВЬТЕ")) {
+        parkings = FALLBACK_PARKINGS.map(p => ({ ...p }));
+        setStatus("Кілт қосылмағандықтан демо мысалдары көрсетіліп тұр.");
+        return;
+      }
+
+      const unique = new Map();
+
+      for (let page = 1; page <= 12; page++) {
+        let items;
+        try {
+          items = await fetchCatalogPage(page, 50);
+        } catch (error) {
+          if (page === 1) {
+            parkings = FALLBACK_PARKINGS.map(p => ({ ...p }));
+            setStatus("Каталог қате берді немесе қолжетімсіз: " + escapeHtml(error.message) + ". Демо мысалдары көрсетіліп тұр.", true);
+            return;
+          }
+
+          try {
+            items = await fetchCatalogPage(page, 10);
+          } catch (fallbackError) {
+            break;
+          }
+        }
+
+        if (!Array.isArray(items) || items.length === 0) break;
+
+        for (const item of items) {
+          const point = item.point;
+          if (!point || typeof point.lon !== "number" || typeof point.lat !== "number") continue;
+          if (!unique.has(item.id)) {
+            const free = Math.floor(Math.random() * (DEMO_CAPACITY + 1));
+            unique.set(item.id, {
+              id: String(item.id),
+              name: item.name || "Атаусыз тұрақ",
+              address: item.address_name || "Мекенжай жоқ",
+              lon: point.lon,
+              lat: point.lat,
+              capacity: DEMO_CAPACITY,
+              free,
+              price: DEMO_PRICE,
+              demo: true
+            });
+          }
+        }
+      }
+
+      if (unique.size === 0) {
+        parkings = FALLBACK_PARKINGS.map(p => ({ ...p }));
+        setStatus("Каталогта координатасы бар тұрақ табылмады. Демо мысалдары көрсетіліп тұр.", true);
+      } else {
+        parkings = [...unique.values()];
+        setStatus("2ГИС каталогынан " + parkings.length + " тұрақ жүктелді.");
+      }
+    }
+
+    function setStatus(text, isError = false) {
+      const element = document.getElementById("dataStatus");
+      element.textContent = text;
+      element.classList.toggle("error", isError);
+    }
+
+    function renderMarkers() {
+      if (!mapReady || !map || typeof mapgl.HtmlMarker !== "function") return;
+
+      for (const marker of markers.values()) {
+        try { marker.destroy(); } catch (_) {}
+      }
+      markers.clear();
+
+      parkings.forEach(parking => {
+        const status = getParkingStatus(parking);
+        const markerElement = document.createElement("div");
+        markerElement.className = "parking-marker marker-" + status.key;
+        markerElement.innerHTML = `<span>${escapeHtml(parking.free)}</span>`;
+        markerElement.setAttribute("aria-label", escapeHtml(parking.name) + ": " + parking.free + " бос орын");
+        if (parking.id === selectedId) markerElement.classList.add("selected");
+
+        const marker = new mapgl.HtmlMarker(map, {
+          coordinates: [parking.lon, parking.lat],
+          html: markerElement,
+          offset: [0, -19]
+        });
+
+        markerElement.addEventListener("click", () => selectParking(parking.id, true));
+        markers.set(parking.id, marker);
+      });
+    }
+
+    function updateSelectedMarker() {
+      for (const [id, marker] of markers.entries()) {
+        const el = marker.getContainer();
+        if (!el) continue;
+        el.querySelector(".parking-marker")?.classList.toggle("selected", id === selectedId);
+      }
+    }
+
+    function selectParking(id, moveMap = false) {
+      selectedId = id;
+      const parking = parkings.find(item => item.id === id);
+      if (!parking) return;
+
+      document.getElementById("selectedName").textContent = parking.name;
+      document.getElementById("selectedAddress").textContent = parking.address;
+      document.getElementById("selectedFree").textContent = parking.free + " / " + parking.capacity;
+      document.getElementById("selectedPrice").textContent = parking.price + " тг/сағ";
+      document.getElementById("selectedCapacity").textContent = parking.capacity + " орын";
+
+      const status = getParkingStatus(parking);
+      const availability = document.getElementById("selectedAvailability");
+      availability.textContent = status.label;
+      availability.className = "availability " + status.key;
+
+      document.getElementById("link2gis").href =
+        `https://2gis.kz/shymkent/directions/points/%7C${parking.lon}%2C${parking.lat}`;
+
+      document.getElementById("linkGoogle").href =
+        `https://www.google.com/maps/dir/?api=1&destination=${parking.lat},${parking.lon}`;
+
+      updateBookingCost();
+      updateBookingButton();
+      updateSelectedMarker();
+      renderList();
+
+      if (moveMap && map) {
+        try { map.setCenter([parking.lon, parking.lat]); map.setZoom(16); } catch (_) {}
+      }
+    }
+
+    function getFilteredParkings() {
+      const query = document.getElementById("search").value.trim().toLowerCase();
+      const onlyFree = document.getElementById("onlyFree").checked;
+      const sort = document.getElementById("sort").value;
+
+      const filtered = parkings.filter(parking => {
+        if (onlyFree && parking.free <= 0) return false;
+        if (!query) return true;
+        return parking.name.toLowerCase().includes(query) ||
+          parking.address.toLowerCase().includes(query);
+      });
+
+      if (sort === "free") filtered.sort((a, b) => b.free - a.free);
+      if (sort === "price") filtered.sort((a, b) => a.price - b.price);
+      return filtered;
+    }
+
+    function renderList() {
+      const container = document.getElementById("parkingList");
+      const filtered = getFilteredParkings();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-list">Нәтиже бос</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.slice(0, 100).map(parking => {
+        const status = getParkingStatus(parking);
+        return `
+          <button class="parking-item ${parking.id === selectedId ? "active" : ""}"
+                  type="button"
+                  data-id="${escapeHtml(parking.id)}"
+                  aria-label="${escapeHtml(parking.name)}: ${parking.free} бос орын">
+            <span>
+              <span class="parking-name">${escapeHtml(parking.name)}</span>
+              <span class="parking-address">${escapeHtml(parking.address)}</span>
+            </span>
+            <span class="parking-meta">
+              ${parking.price} тг/сағ<br>
+              <strong style="color:var(--${status.key})">${parking.free} бос</strong>
+            </span>
+          </button>`;
+      }).join("");
+
+      container.queryFor
+    }
+
+    function renderAll() {
+      document.getElementById("totalSpaces").textContent =
+        parkings.reduce((sum, parking) => sum + parking.free, 0);
+
+      renderList();
+      renderMarkers();
+      if (selectedId) selectParking(selectedId, false);
+      else if (parkings.length) selectParking(parkings[0].id, false);
+    }
+
+    function updateBookingCost() {
+      const parking = parkings.find(item => item.id === selectedId);
+      const duration = Number(document.getElementById("duration").value);
+      document.getElementById("bookingCost").textContent =
+        parking ? (parking.price * duration) + " тг" : "—";
+    }
+
+    function updateBookingButton() {
+      const parking = parkings.find(item => item.id === selectedId);
+      const button = document.getElementById("bookingButton");
+      const error = document.getElementById("bookingError");
+
+      if (!parking || parking.free <= 0) {
+        button.disabled = true;
+        button.textContent = "Бос орын жоқ";
+        error.textContent = parking ? "Бос орын жоқ" : "";
+      } else {
+        button.disabled = false;
+        button.textContent = "Брондау";
+        error.textContent = "";
+      }
+    }
+
+    function loadBookings() {
+      removeExpiredBookings();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        bookings = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(bookings)) bookings = [];
+      } catch (_) {
+        bookings = [];
+      }
+
+      removeExpiredBookings();
+    }
+
+    function saveBookings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+      } catch (_) {}
+    }
+
+    function removeExpiredBookings() {
+      const now = Date.now();
+      bookings = bookings.filter(booking => booking.expiresAt > now);
+    }
+
+    function renderBookings() {
+      const container = document.getElementById("bookingList");
+
+      if (bookings.length === 0) {
+        container.innerHTML = `<div class="empty-list">Белсенді брондар жоқ</div>`;
+        return;
+      }
+
+      container.innerHTML = bookings.map(booking => `
+        <div class="booking-item">
+          <div class="booking-item-head">
+            <strong>${escapeHtml(booking.parkingName)}</strong>
+            <button class="btn btn-danger" type="button" data-cancel="${escapeHtml(booking.id)}">
+              Болдырмау
+            </button>
+          </div>
+          <small>Нөмір: ${escapeHtml(booking.plate)}</small>
+          <small>Ұзақтығы: ${booking.duration} сағ · ${booking.cost} тг</small>
+          <small>Келу: ${escapeHtml(booking.arrivalLabel)}</small>
+        </div>
+      `).join("");
+    }
+
+    function submitBooking(event) {
+      event.preventDefault();
+
+      const parking = parkings.find(item => item.id === selectedId);
+      if (!parking || parking.free <= 0) {
+        updateBookingButton();
+        return;
+      }
+
+      const plate = document.getElementById("plate").value.trim().replace(/\s+/g, "").toUpperCase();
+      const duration = Number(document.getElementById("duration").value);
+      const arrivalSelect = document.getElementById("arrival");
+      const arrivalLabel = arrivalSelect.options[arrivalSelect.selectedIndex].text;
+
+      const error = document.getElementById("bookingError");
+
+      if (plate.length < 5) {
+        error.textContent = "Көлік нөмірі кемінде 5 таңба болуы керек.";
+        document.getElementById("plate").focus();
+        return;
+      }
+
+      removeExpiredBookings();
+      if (bookings.some(booking => booking.plate === plate)) {
+        error.textContent = "Бұл нөмірге белсенді брон бар.";
+        return;
+      }
+
+      const expiresAt = Date.now() + 60 * 60 * 1000 * (duration + 1);
+      const booking = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(),
+        parkingId: parking.id,
+        parkingName: parking.name,
+        plate,
+        duration,
+        cost: parking.price * duration,
+        arrivalLabel,
+        expiresAt
+      };
+
+      bookings.push(booking);
+      saveBookings();
+      parking.free = Math.max(0, parking.free - 1);
+
+      document.getElementById("plate").value = "";
+      error.textContent = "";
+      renderAll();
+      renderBookings();
+    }
+
+    function cancelBooking(id) {
+      const booking = bookings.find(item => item.id === id);
+      if (!booking) return;
+
+      bookings = bookings.filter(item => item.id !== id);
+      saveBookings();
+
+      const parking = parkings.find(item => item.id === booking.parkingId);
+      if (parking) parking.free = Math.min(parking.capacity, parking.free + 1);
+
+      renderAll();
+      renderBookings();
+    }
+
+    function updateSpacesRandomly() {
+      parkings.forEach(parking => {
+        const delta = Math.floor(Math.random() * 5) - 2;
+        parking.free = Math.max(0, Math.min(parking.capacity, parking.free + delta));
+      });
+
+      renderAll();
+    }
+
+    async function initialize() {
+      loadBookings();
+      await loadCatalog();
+      renderAll();
+      initMap();
+
+      document.getElementById("search").addEventListener("input", renderList);
+      document.getElementById("sort").addEventListener("change", renderList);
+      document.getElementById("onlyFree").addEventListener("change", renderList);
+
+      document.getElementById("duration").addEventListener("change", updateBookingCost);
+      document.getElementById("bookingForm").addEventListener("submit", submitBooking);
+
+      document.getElementById("parkingList").addEventListener("click", event => {
+        const button = event.target.closest("[data-id]");
+        if (button) selectParking(button.dataset.id, true);
+      });
+
+      document.getElementById("bookingList").addEventListener("click", event => {
+        const button = event.target.closest("[data-cancel]");
+        if (button) cancelBooking(button.dataset.cancel);
+      });
+
+      renderBookings();
+      setInterval(updateSpacesRandomly, 5000);
+      setInterval(() => {
+        removeExpiredBookings();
+        saveBookings();
+        renderBookings();
+      }, 30000);
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
