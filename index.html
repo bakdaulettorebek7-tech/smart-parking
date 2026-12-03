@@ -686,8 +686,10 @@
       const response = await fetch(url);
       if (!response.ok) throw new Error("HTTP " + response.status);
       const data = await response.json();
-      if (!data || data.result === undefined) throw new Error("Catalog жауабы дұрыс емес");
-      return data.result || data.items || [];
+      if (!data || !data.result || !Array.isArray(data.result.items)) {
+        throw new Error("Catalog жауабы дұрыс емес");
+      }
+      return data.result.items;
     }
 
     async function loadCatalog() {
@@ -864,8 +866,6 @@
             </span>
           </button>`;
       }).join("");
-
-      container.queryFor
     }
 
     function renderAll() {
